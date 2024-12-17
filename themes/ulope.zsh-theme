@@ -27,13 +27,13 @@ function version_info {
 }
 
 function task_todos {
-    if ( ! (( $+commands[task] )) || [[ ! -d ~/.task ]] ); then
+    if ( ! (( $+commands[task] )) || [[ ! -d ~/.config/task ]] ); then
         return 1
     fi
-    TASK_CONTEXT=$(flock -w .2 ~/.task task rc.gc=off _get rc.context 2> /dev/null)
-    TASK_COUNT_RDY=$(flock -w .2 ~/.task task rc.gc=off +READY count 2> /dev/null)
-    TASK_COUNT_DUE=$(flock -w .2 ~/.task task rc.gc=off +READY +DUE count 2> /dev/null)
-    TASK_COUNT_OVRDUE=$(flock -w .2 ~/.task task rc.gc=off +READY due.before:today count 2> /dev/null)
+    TASK_CONTEXT=$(task rc.gc=off _get rc.context 2> /dev/null)
+    TASK_COUNT_RDY=$(task rc.gc=off +READY count 2> /dev/null)
+    TASK_COUNT_DUE=$(task rc.gc=off +READY +DUE count 2> /dev/null)
+    TASK_COUNT_OVRDUE=$(task rc.gc=off +READY due.before:today count 2> /dev/null)
     COLOR="027"
     if [[ $TASK_COUNT_OVRDUE -gt 0 ]]; then 
         COLOR="196"
