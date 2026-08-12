@@ -7,13 +7,31 @@ function vcs_char {
 }
 
 function virtualenv_info {
-    if [ $VIRTUAL_ENV ]; then
-        echo -n " ⊙ %{$fg[cyan]%}"$(basename $VIRTUAL_ENV)
-        if [ -e $VIRTUAL_ENV/lib ]; then
-            echo -n "%{$reset_color%}@%{$FG[141]%}"$(echo ${VIRTUAL_ENV}/lib/python* | sed -e "s#.*/lib/python##")
+    local venv=$VIRTUAL_ENV
+    # Fall back to detecting an unactivated uv-managed .venv in the current
+    # directory or one of its parents (uv marks its venvs in pyvenv.cfg).
+    if [ -z "$venv" ]; then
+        local dir=$PWD
+        while [ -n "$dir" ]; do
+            if [ -f "$dir/.venv/pyvenv.cfg" ] && grep -q "^uv = " "$dir/.venv/pyvenv.cfg" 2> /dev/null; then
+                venv="$dir/.venv"
+                break
+            fi
+            [ "$dir" = "/" ] && break
+            dir=${dir:h}
+        done
+    fi
+    if [ ! -z "$venv" ]; then
+        # uv's default venv name is the uninformative ".venv"; show the
+        # containing project directory name instead.
+        local name=${venv:t}
+        [ "$name" = ".venv" ] && name=${venv:h:t}
+        echo -n " ⊙ %{$fg[cyan]%}"$name
+        if [ -e $venv/lib ]; then
+            echo -n "%{$reset_color%}@%{$FG[141]%}"$(echo ${venv}/lib/python* | sed -e "s#.*/lib/python##")
         fi
-        if [ -e $VIRTUAL_ENV/lib_pypy ]; then
-            echo -n "%{$reset_color%}@%{$FG[141]%}pypy"$(basename ${VIRTUAL_ENV}/lib-python/*)
+        if [ -e $venv/lib_pypy ]; then
+            echo -n "%{$reset_color%}@%{$FG[141]%}pypy"$(basename ${venv}/lib-python/*)
         fi
         echo "%{$reset_color%}"
     fi
@@ -48,7 +66,7 @@ function task_todos {
 }
 
 PROMPT='
-%{$fg[magenta]%}%n%{$reset_color%}@%{$fg[yellow]%}%m%{$reset_color%}$(task_todos) %{$fg_bold[green]%}${PWD/#$HOME/~}%{$reset_color%}$(git_super_status)$(version_info)$(virtualenv_info)
+%{$fg[magenta]%}%n%{$reset_color%}@%{$fg[yellow]%}%m%{$reset_color%}$(task_todos) %{$fg_bold[green]%}${${PWD/#$HOME/~}/Library\/CloudStorage\/Dropbox\/devel\//devel/}%{$reset_color%}$(git_super_status)$(version_info)$(virtualenv_info)
 %{$(iterm2_prompt_mark)%}$(vcs_char) '
 
 RPROMPT=""
